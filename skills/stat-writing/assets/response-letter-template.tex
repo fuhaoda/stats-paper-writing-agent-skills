@@ -1,0 +1,42 @@
+% Response to Reviewers template (LaTeX)
+% Customize to your venue.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{setspace}
+
+% --- Convenience macros ---
+\newcommand{\reviewer}[1]{\section*{Reviewer #1}}
+\newcommand{\comment}[1]{\noindent\textbf{Comment:}\;\begin{quote}#1\end{quote}}
+\newcommand{\response}[1]{\noindent\textbf{Response:}\;#1\par}
+\newcommand{\change}[1]{\noindent\textbf{Change in manuscript:}\;\begin{quote}#1\end{quote}}
+\newcommand{\location}[1]{\noindent\textbf{Location:}\;#1\par}
+
+\begin{document}
+
+\begin{center}
+{\Large Response to Reviewers}\\[6pt]
+\textbf{Manuscript title:} \textit{<TITLE>}\\
+\textbf{Manuscript ID:} <ID>\\
+\textbf{Decision:} <Major/Minor revision>
+\end{center}
+
+\section*{Overview of changes}
+Thank you to the editor and reviewers for their helpful comments. We have revised the manuscript extensively. Below we summarize the main changes:
+\begin{itemize}[leftmargin=*]
+  \item <Change 1>
+  \item <Change 2>
+  \item <Change 3>
+\end{itemize}
+
+\reviewer{1}
+\comment{<Paste reviewer comment 1.1>}
+\response{<Your response>}
+\change{<Quote the revised manuscript text>}
+\location{<Section X, paragraph Y (page/line if known)>}
+
+% Repeat blocks as needed.
+
+\end{document}
