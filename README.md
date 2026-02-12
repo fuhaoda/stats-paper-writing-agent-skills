@@ -1,4 +1,4 @@
-# Statistical Writing Workbench (One Codex Skill)
+# Statistical Writing Workbench (One Skill)
 
 This repo packages a **single Agent Skill**—`stat-writing`—that helps you write and revise **statistical research papers in LaTeX**.
 
