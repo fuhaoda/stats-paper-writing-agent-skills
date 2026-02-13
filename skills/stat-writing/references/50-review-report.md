@@ -1,45 +1,56 @@
-# Writing a peer‑review / referee report
+# Writing a peer review / referee report
 
-## Goals
-A good referee report:
-- helps the editor make a decision,
-- helps authors improve the manuscript,
-- is specific, constructive, and professional.
+## Goal
+A strong referee report helps the editor make a decision and helps authors improve the manuscript.
+
+The report should be specific, constructive, professional, and actionable.
 
 ## Recommended structure
-1. **Summary (1 paragraph)**
-   - What is the problem?
-   - What are the contributions?
-   - What evidence is presented?
-2. **Overall assessment (1 short paragraph)**
-   - Strengths, weakness, novelty, suitability.
+
+1. **Summary paragraph**
+   - Paper topic and claimed contributions.
+   - Evidence type (theory, simulation, application, software).
+
+2. **Overall assessment paragraph**
+   - Strengths.
+   - Main weaknesses.
+   - Suitability for the target journal.
+
 3. **Major comments (numbered)**
-   - Each major issue should include: why it matters, suggestions to fix.
+   - For each issue: what is wrong, why it matters, what to fix.
+
 4. **Minor comments (numbered)**
-   - Typos, wording, small clarifications.
+   - Presentation, language, missing references, notation cleanups, typo-level issues.
 
-## Major-comment checklist (statistical papers)
-- Is the problem clearly motivated?
-- Is related work positioned correctly?
-- Are assumptions stated and reasonable?
+5. **Optional confidential note to editor**
+   - Decision recommendation and context not intended for authors.
+
+## Major-comment checklist for statistical papers
+
+- Is the motivation clear and important?
+- Is the literature review complete and fairly positioned?
+- Are contributions explicit and defensible?
 - Is the estimand clear?
-- Are methods appropriate and correctly applied?
-- Is simulation ADEMP well designed (if present)?
-- Are results presented clearly and interpreted appropriately?
-- Are references and cross-references correct?
+- Are assumptions stated and justified?
+- Are competing methods compared fairly?
+- If simulations exist, is ADEMP coverage adequate?
+- Are results interpreted, not just displayed?
+- Are references and cross-references clean?
+- Is reproducibility support adequate (code/data/supplement where possible)?
 
-## Tone tips
-- Be polite and neutral.
-- If you dislike something, explain *why* and propose alternatives.
+## Tone rules
 
-## Template (Markdown)
-```md
-## Summary
-...
+- Keep language neutral and professional.
+- Avoid sarcasm or dismissive wording.
+- Even if recommending rejection, provide constructive next steps.
 
-## Major comments
-1. ...
+## Practical style rules
 
-## Minor comments
-1. ...
-```
+- Number every comment.
+- Prefer concrete references to section/page/line locations.
+- Group related concerns together instead of scattering them.
+
+## Templates
+
+- Markdown template: `assets/reviewer-report-template.md`
+- LaTeX template: `assets/reviewer-report-template.tex`

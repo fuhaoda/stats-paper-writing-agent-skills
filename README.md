@@ -1,110 +1,19 @@
 # Statistical Writing Workbench (One Skill)
 
-This repo packages a **single Agent Skill**—`stat-writing`—that helps you write and revise **statistical research papers in LaTeX**.
+This repository ships one skill, `stat-writing`, for statistical writing in LaTeX.
 
-The skill supports common real workflows:
+It supports:
 
-1. **Finished paper → write compliant Abstract + Keywords**
-2. **Paper audit** (intro/methods/simulation/results/discussion, figures/tables, notation, English, BibTeX)
-3. **Reviews arrived → write a point-by-point Response to Reviewers**
-4. **Outline → expand into a complete section** (LaTeX-ready)
+1. Front matter drafting (title, abstract, keywords)
+2. Manuscript audits (structure, refs, notation, reproducibility cues)
+3. Reviewer report drafting
+4. Point-by-point response letters
+5. Outline-to-section expansion
+6. Book manuscript scaffolding
 
-Instead of dozens of skills, this design uses:
+The skill is journal-agnostic by default, with an optional JDS-aligned profile for review-readiness checks.
 
-- **One skill**: `skills/stat-writing/SKILL.md` (router + workflows)
-- A **reference library**: `skills/stat-writing/references/` (section-by-section guidance)
-- Optional **scripts**: `skills/stat-writing/scripts/` (deterministic checks)
-
----
-
-## Install (recommended: install once, use everywhere)
-
-### For OpenAI Codex (CLI + IDE extension)
-Codex reads skills from `$CODEX_HOME/skills` (often `~/.codex/skills`). Some installs still use
-`~/.agents/skills`. The installer auto-detects the destination and prefers `~/.codex/skills`
-if it already exists. You can always override with `--dest`.
-
-This repo ships an `install.sh` helper.
-
-**Symlink install (recommended):**
-```bash
-./install.sh link --codex
-```
-
-**Copy install:**
-```bash
-./install.sh copy --codex
-```
-
-**Override destination or source:**
-```bash
-./install.sh link --codex --dest ~/.codex/skills
-./install.sh link --codex --source /path/to/skills
-```
-
-**Repo-local install (per-repo skills):**
-```bash
-./install.sh link --codex --dest <repo>/.agents/skills
-```
-
-Note: The installer **replaces** any existing skill folder with the same name at the destination
-(it removes the old target before linking or copying).
-
-After installing, restart Codex (CLI or VS Code extension) so it reloads skills.
-
----
-
-## Quickstart (prompts you can copy/paste)
-
-> Tip: You can explicitly invoke the skill by typing `$stat-writing` (or using the `/skills` picker if available). Otherwise, just ask normally and Codex can pick it implicitly.
-
-### 1) Finished paper → Abstract + Keywords
-```text
-Use stat-writing. Read main.tex and draft:
-(1) a submission-ready abstract (6–8 sentences, no citations, no math notation),
-(2) 6–10 keywords (alphabetical, not repeating title terms).
-Output LaTeX blocks for \begin{abstract}...\end{abstract} and \keywords{...}.
-Then provide a short compliance checklist.
-```
-
-### 2) Audit my paper for what’s “not up to standard”
-```text
-Use stat-writing. Audit main.tex (+ refs.bib if available).
-Run scripts/check_tex.py and scripts/check_bib.py if you can.
-Return: top 10 issues ranked HIGH/MED/LOW, each with location + why it matters + concrete LaTeX edits.
-```
-
-### 3) Response to reviewers (point-by-point)
-```text
-Use stat-writing. Here are the reviewer comments (verbatim). Draft a point-by-point response letter.
-Constraints: overview first; quote each comment; polite; accept blame for unclear writing; self-contained (quote revised text); respond to every point.
-```
-
-### 4) Outline → complete section drafting
-```text
-Use stat-writing. Expand the following outline into a complete LaTeX Methods section.
-Do not invent results or citations; add \todo{...} placeholders where information is missing.
-Outline:
-- ...
-```
-
----
-
-## Scripts (optional, Python 3)
-
-From the skill folder:
-
-```bash
-python skills/stat-writing/scripts/check_tex.py path/to/main.tex
-python skills/stat-writing/scripts/check_bib.py --tex path/to/main.tex --bib path/to/refs.bib
-python skills/stat-writing/scripts/audit_paper.py --tex path/to/main.tex --bib path/to/refs.bib
-```
-
-These scripts do **not** compile LaTeX and do **not** use the network.
-
----
-
-## Repository layout
+## Repository structure
 
 ```
 skills/
@@ -116,17 +25,126 @@ skills/
 docs/
   USAGE.md
 install.sh
-LICENSE
 ```
 
----
+## Install
+
+### Symlink install (recommended)
+
+```bash
+./install.sh link --codex
+```
+
+### Copy install
+
+```bash
+./install.sh copy --codex
+```
+
+### Override destination/source
+
+```bash
+./install.sh link --codex --dest ~/.codex/skills
+./install.sh link --codex --source /path/to/skills
+```
+
+Restart Codex after install so skills are reloaded.
+
+## Quickstart prompts
+
+### 1) Abstract + keywords
+
+```text
+Use stat-writing. Read main.tex and draft:
+(1) a submission-ready abstract (default 6-8 sentences, acceptable 4-10; no citations; no math notation),
+(2) 6-10 keywords in alphabetical order.
+Output LaTeX blocks for \begin{abstract}...\end{abstract} and \keywords{...}.
+Then include a short compliance checklist.
+```
+
+### 2) Full manuscript audit
+
+```text
+Use stat-writing. Audit main.tex (+ refs.bib if available).
+Run scripts/check_tex.py and scripts/check_bib.py if possible.
+Return top issues ranked HIGH/MED/LOW, each with location + why it matters + concrete LaTeX edits.
+```
+
+### 3) Reviewer report
+
+```text
+Use stat-writing. Draft a referee report with:
+- summary paragraph,
+- overall assessment,
+- numbered major comments,
+- numbered minor comments,
+- optional confidential note to editor.
+```
+
+### 4) Response to reviewers
+
+```text
+Use stat-writing. Draft a point-by-point response letter.
+Start with overview of major changes, then sections for Editor/Associate Editor/Reviewers.
+For each comment: quote verbatim, respond, quote revised text, and give change location.
+```
+
+### 5) Outline to section
+
+```text
+Use stat-writing. Expand this Methods outline into complete LaTeX prose.
+Do not invent results or citations; add \todo{...} placeholders for missing details.
+```
+
+### 6) Book manuscript scaffold
+
+```text
+Use stat-writing. Build a book manuscript starter from this chapter plan.
+Use frontmatter/mainmatter/backmatter, create chapter placeholders,
+and keep notation generic unless I ask for custom macros.
+```
+
+## Included templates
+
+- `skills/stat-writing/assets/manuscript-template.tex`
+- `skills/stat-writing/assets/book-manuscript-template.tex`
+- `skills/stat-writing/assets/reviewer-report-template.md`
+- `skills/stat-writing/assets/reviewer-report-template.tex`
+- `skills/stat-writing/assets/response-letter-template.tex`
+- `skills/stat-writing/assets/section-skeleton.tex`
+
+## Optional scripts
+
+```bash
+python skills/stat-writing/scripts/check_tex.py path/to/main.tex
+python skills/stat-writing/scripts/check_bib.py --tex path/to/main.tex --bib path/to/refs.bib
+python skills/stat-writing/scripts/audit_paper.py --tex path/to/main.tex --bib path/to/refs.bib
+```
+
+### What `check_tex.py` now flags (heuristics)
+
+- abstract constraints
+- keyword order/duplicates/redundancy
+- labels and references
+- missing float caption/label
+- line-number readiness
+- raster figure usage
+- hard-coded refs like "Figure 2"
+- possible missing equation punctuation
+- reproducibility/supplement cue absence
+- citation-style usage hints
+- selected English/unicode pitfalls
+
+### What `check_bib.py` now flags (heuristics)
+
+- cited-but-missing keys
+- unused bib entries
+- page range formatting
+- missing common entry fields
+- duplicate DOI values
+- author fields containing literal `et al.`
+- title capitalization-risk warnings
 
 ## License
 
-CC0-1.0 (public domain dedication).
-
----
-
-## Attribution
-
-The checklists and section guidance are adapted from the open textbook/website **“Statistical Writing”** (statds).
+CC0-1.0.

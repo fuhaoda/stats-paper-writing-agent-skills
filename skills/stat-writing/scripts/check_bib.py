@@ -1,25 +1,29 @@
 #!/usr/bin/env python3
 """
-check_bib.py — LaTeX citations ↔ BibTeX database consistency checker.
+check_bib.py - LaTeX citations <-> BibTeX consistency checker.
 
 Features
-- Extracts citation keys from LaTeX source (natbib-style commands: \cite, \citep, \citet, \citeauthor, \citeyear, etc.)
-- Follows \input{} and \include{} recursively (best-effort) to scan multi-file projects.
-- Extracts BibTeX entry keys from a .bib file.
-- Reports:
-  1) cited-but-missing keys (present in .tex but not in .bib)
-  2) unused bib entries (present in .bib but not cited)
-  3) basic BibTeX hygiene warnings:
+- Extract citation keys from LaTeX source (natbib-style commands).
+- Follow \\input{} and \\include{} recursively.
+- Extract BibTeX entry keys and common fields from a .bib file.
+- Report:
+  1) cited-but-missing keys
+  2) unused bib entries
+  3) BibTeX hygiene warnings, including:
      - page ranges should use double dashes (110--118)
-     - @article entries missing volume or pages
-     - @book entries missing publisher/address (common in many bst styles)
+     - @article missing volume/pages
+     - @book missing publisher/address (style-dependent)
+     - duplicate DOI values across entries
+     - author fields containing literal "et al."
+     - capitalization-risk titles (acronym-like tokens without braces)
 
 Usage
   python check_bib.py --tex main.tex --bib refs.bib
 
 Exit codes
   0: no missing citations
-  2: missing citations detected (still prints full report)
+  1: file/argument errors
+  2: missing citations detected
 """
 
 from __future__ import annotations
@@ -29,14 +33,13 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Iterable, List, Set, Tuple
+from typing import Dict, List, Set
 
 
 CITE_CMD_RE = re.compile(
     r"""\\cite[a-zA-Z*]*\s*(?:\[[^\]]*\]\s*){0,2}\{([^}]*)\}""",
     re.MULTILINE,
 )
-
 INPUT_RE = re.compile(r"""\\(input|include)\{([^}]+)\}""")
 COMMENT_RE = re.compile(r"""(?<!\\)%.*$""", re.MULTILINE)
 
@@ -57,16 +60,8 @@ def strip_comments(tex: str) -> str:
 
 
 def resolve_tex_path(root: Path, name: str) -> Path:
-    """
-    Resolve a LaTeX \\input/\\include target to a file path.
-    Tries:
-      - name as given
-      - name + .tex
-      - root/name
-      - root/name.tex
-    """
-    candidates = []
     p = Path(name)
+    candidates: List[Path] = []
     if p.is_absolute():
         candidates.append(p)
         if p.suffix == "":
@@ -75,18 +70,15 @@ def resolve_tex_path(root: Path, name: str) -> Path:
         candidates.append(root / p)
         if p.suffix == "":
             candidates.append((root / p).with_suffix(".tex"))
+
     for c in candidates:
         if c.exists() and c.is_file():
             return c
-    # If not found, return the most plausible path (root/name.tex)
+
     return (root / p).with_suffix(".tex") if p.suffix == "" else (root / p)
 
 
 def collect_tex_files(main_tex: Path, max_files: int = 200) -> List[Path]:
-    """
-    Best-effort recursive scan of \\input/\\include.
-    Prevents infinite loops by tracking visited files.
-    """
     visited: Set[Path] = set()
     stack: List[Path] = [main_tex]
     out: List[Path] = []
@@ -106,9 +98,8 @@ def collect_tex_files(main_tex: Path, max_files: int = 200) -> List[Path]:
         except Exception:
             continue
 
-        root = path.parent
         for m in INPUT_RE.finditer(content):
-            child = resolve_tex_path(root, m.group(2).strip())
+            child = resolve_tex_path(path.parent, m.group(2).strip())
             if child.exists() and child.is_file() and child not in visited:
                 stack.append(child)
 
@@ -119,7 +110,6 @@ def extract_cite_keys(tex: str) -> Set[str]:
     keys: Set[str] = set()
     for m in CITE_CMD_RE.finditer(tex):
         inside = m.group(1)
-        # keys can be comma-separated, with whitespace
         for k in inside.split(","):
             k = k.strip()
             if k:
@@ -128,39 +118,29 @@ def extract_cite_keys(tex: str) -> Set[str]:
 
 
 def parse_bib_entries(bib_text: str) -> Dict[str, BibEntry]:
-    """
-    Very lightweight BibTeX parser.
-    Extracts entry type, key, and simple fields.
-    """
     entries: Dict[str, BibEntry] = {}
 
-    # Remove comments starting with %
     bib_text = re.sub(r"(?m)^\s*%.*$", "", bib_text)
-
-    # Split on '@' while keeping it
     chunks = re.split(r"(?=@)", bib_text)
+
     for chunk in chunks:
         chunk = chunk.strip()
         if not chunk.startswith("@"):
             continue
 
-        # Match entry header: @type{key,
         m = re.match(r"@(\w+)\s*\{\s*([^,\s]+)\s*,", chunk, re.IGNORECASE)
         if not m:
             continue
+
         entry_type = m.group(1).lower()
         key = m.group(2).strip()
-
-        # Skip @string, @preamble, @comment
         if entry_type in {"string", "preamble", "comment"}:
             continue
 
-        # Fields: name = {value} or "value"
         fields: Dict[str, str] = {}
         for fm in re.finditer(r"(\w+)\s*=\s*(\{[^{}]*\}|\"[^\"]*\")\s*,?", chunk, re.IGNORECASE):
             fname = fm.group(1).lower().strip()
             raw = fm.group(2).strip()
-            # strip braces/quotes
             if raw.startswith("{") and raw.endswith("}"):
                 raw = raw[1:-1]
             elif raw.startswith('"') and raw.endswith('"'):
@@ -172,30 +152,69 @@ def parse_bib_entries(bib_text: str) -> Dict[str, BibEntry]:
     return entries
 
 
+def _normalize_doi(doi: str) -> str:
+    d = doi.strip().lower()
+    d = re.sub(r"^https?://(dx\.)?doi\.org/", "", d)
+    d = re.sub(r"^doi:\s*", "", d)
+    d = d.strip()
+    return d
+
+
 def bib_hygiene_warnings(entries: Dict[str, BibEntry]) -> List[str]:
     warnings: List[str] = []
-    for key, e in entries.items():
-        f = e.fields
-        if "pages" in f and "-" in f["pages"] and "--" not in f["pages"]:
-            warnings.append(f"[{key}] pages looks like it uses single dash: pages = {{{f['pages']}}} (prefer 110--118).")
-        if e.entry_type == "article":
-            if "volume" not in f or not f.get("volume"):
+
+    doi_to_keys: Dict[str, List[str]] = {}
+
+    for key, entry in entries.items():
+        fields = entry.fields
+
+        pages = fields.get("pages", "")
+        if pages and "-" in pages and "--" not in pages:
+            warnings.append(
+                f"[{key}] pages appears to use a single dash: pages = {{{pages}}} (prefer 110--118)."
+            )
+
+        if entry.entry_type == "article":
+            if not fields.get("volume"):
                 warnings.append(f"[{key}] @article missing volume.")
-            if "pages" not in f or not f.get("pages"):
+            if not fields.get("pages"):
                 warnings.append(f"[{key}] @article missing pages.")
-        if e.entry_type == "book":
-            if "publisher" not in f or not f.get("publisher"):
+
+        if entry.entry_type == "book":
+            if not fields.get("publisher"):
                 warnings.append(f"[{key}] @book missing publisher.")
-            if "address" not in f or not f.get("address"):
+            if not fields.get("address"):
                 warnings.append(f"[{key}] @book missing address.")
+
+        author = fields.get("author", "")
+        if author and re.search(r"\bet\s+al\.?\b", author, re.IGNORECASE):
+            warnings.append(f"[{key}] author field contains literal 'et al.' (list full authors in BibTeX).")
+
+        title = fields.get("title", "")
+        if title:
+            if "{" not in title and re.search(r"\b[A-Z]{2,}\b", title):
+                warnings.append(
+                    f"[{key}] title contains acronym-like uppercase token(s) without braces; verify capitalization protection."
+                )
+
+        doi = fields.get("doi", "")
+        if doi:
+            normalized = _normalize_doi(doi)
+            if normalized:
+                doi_to_keys.setdefault(normalized, []).append(key)
+
+    duplicate_dois = {d: ks for d, ks in doi_to_keys.items() if len(ks) > 1}
+    for doi, keys in sorted(duplicate_dois.items()):
+        warnings.append(f"Duplicate DOI detected ({doi}) across keys: {', '.join(sorted(keys))}.")
+
     return warnings
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--tex", required=True, help="Path to main .tex file")
-    ap.add_argument("--bib", required=True, help="Path to .bib file")
-    args = ap.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--tex", required=True, help="Path to main .tex file")
+    parser.add_argument("--bib", required=True, help="Path to .bib file")
+    args = parser.parse_args()
 
     main_tex = Path(args.tex).expanduser().resolve()
     bib_path = Path(args.bib).expanduser().resolve()
@@ -215,17 +234,15 @@ def main() -> int:
         except Exception:
             continue
 
-    cited = extract_cite_keys(all_tex)
-
-    bib_text = read_text(bib_path)
-    bib_entries = parse_bib_entries(bib_text)
+    cited_keys = extract_cite_keys(all_tex)
+    bib_entries = parse_bib_entries(read_text(bib_path))
     bib_keys = set(bib_entries.keys())
 
-    missing = sorted(cited - bib_keys)
-    unused = sorted(bib_keys - cited)
+    missing = sorted(cited_keys - bib_keys)
+    unused = sorted(bib_keys - cited_keys)
     hygiene = bib_hygiene_warnings(bib_entries)
 
-    print(f"check_bib report")
+    print("check_bib report")
     print(f"  tex: {main_tex}")
     print(f"  bib: {bib_path}")
     print(f"  scanned tex files: {len(tex_files)}")
@@ -236,7 +253,7 @@ def main() -> int:
         for k in missing:
             print(f"  - {k}")
     else:
-        print("  ✓ none")
+        print("  OK: none")
     print()
 
     print("BIB ENTRIES NOT CITED")
@@ -244,9 +261,9 @@ def main() -> int:
         for k in unused[:200]:
             print(f"  - {k}")
         if len(unused) > 200:
-            print(f"  ... ({len(unused)-200} more)")
+            print(f"  ... ({len(unused) - 200} more)")
     else:
-        print("  ✓ none")
+        print("  OK: none")
     print()
 
     print("BIB HYGIENE WARNINGS (heuristics)")
@@ -254,7 +271,7 @@ def main() -> int:
         for w in hygiene:
             print(f"  - {w}")
     else:
-        print("  ✓ none detected")
+        print("  OK: none detected")
     print()
 
     return 2 if missing else 0

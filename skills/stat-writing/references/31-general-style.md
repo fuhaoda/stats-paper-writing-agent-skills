@@ -1,30 +1,44 @@
-# General writing style & organisation
+# General writing style and organization
 
-## Tell a coherent story
-A statistical paper should read like a connected argument, not disconnected sections.
-- The **Introduction** poses a need and the **Discussion** answers it.
-- Each section should have a clear job.
+## Storyline discipline
 
-## Outlining and headings
-- Start with an outline; revise it as you learn what the story is.
-- Use headings/subheadings to help navigation; each should be meaningful (not “Miscellaneous”).
+A statistical paper should read as one argument:
 
-## Paragraph discipline
-- One main idea per paragraph.
-- Topic sentence early (first sentence sets the purpose).
-- Use transitions (“Therefore…”, “In contrast…”) to maintain flow.
+- Introduction defines the need and gap.
+- Methods answer the gap.
+- Results demonstrate evidence.
+- Discussion closes the loop and states limitations.
+
+## Structural expectations
+
+- Keep headings informative and specific.
+- Use one core idea per paragraph.
+- Start paragraphs with topic sentences.
+- Use transitions to reduce reader effort.
+
+## Common annoyances to avoid
+
+- Missing punctuation around displayed equations.
+- Inconsistent notation for the same quantity.
+- Manual figure/table numbering in prose instead of `\\ref`.
+- Unordered or redundant keywords.
+- Missing line numbers in review drafts.
+- No reproducibility supplement plan.
 
 ## Figures and tables
-- Every figure/table must be referenced and summarised in text.
-- Captions should be informative and as self-contained as reasonable.
 
-## Notation consistency
-- Define symbols once, in one place.
-- Avoid reusing a symbol for different concepts.
-- Keep equations minimal in the main narrative; move long derivations to appendices.
+- Prefer vector formats (`.pdf`, `.eps`) for line graphics.
+- Reference every figure/table in text and interpret it.
+- Keep captions self-contained.
+
+## Notation hygiene
+
+- Define symbols once.
+- Use consistent math mode for symbols/signs.
+- Avoid reusing symbols for different meanings.
 
 ## Quick self-check
-- Can you summarise the paper in 5 bullets (problem, gap, method, evidence, conclusion)?
-  - If not, fix the structure before polishing.
-- Does each section include its expected elements?
-- Is the writing readable without jumping back and forth?
+
+- Can the paper be summarized as problem, gap, method, evidence, conclusion?
+- Are all cross-references and citations clean?
+- Is the manuscript readable without backtracking across sections?

@@ -1,19 +1,39 @@
-% Generic section skeleton (LaTeX) — edit as needed.
+% Generic section skeleton for statistical manuscripts.
 
-\section{<SECTION TITLE>}\label{sec:<label>}
+\section{<SECTION TITLE>}\label{sec:<slug>}
 
-% (1) One-sentence purpose of this section.
+% Section objective (1 sentence):
+% Explain what this section accomplishes and why it is needed.
 
-% (2) Paragraph 1: topic sentence + context.
+\subsection{<Subsection 1>}\label{sec:<slug>-part1}
 
-% (3) Paragraph 2: main content.
+% Paragraph 1: topic sentence + context.
+% Paragraph 2: key content (method/data/result depending on section type).
+% Paragraph 3: interpretation and transition.
 
-% (4) Paragraph 3: wrap-up + transition.
+\subsection{<Subsection 2>}\label{sec:<slug>-part2}
 
-% Optional: include figures/tables with captions and labels.
-% \begin{figure}
+% Keep notation consistent and define symbols on first use.
+% If details are missing, use placeholders such as \todo{add detail}.
+
+% Cross-reference examples:
+% See Section~\ref{sec:<related-section>}.
+% As shown in Figure~\ref{fig:<figure-label>} and Table~\ref{tab:<table-label>}.
+% From Equation~\eqref{eq:<equation-label>} we obtain ...
+
+% Optional figure skeleton (prefer vector graphics .pdf/.eps for line plots):
+% \begin{figure}[tbp]
 %   \centering
-%   % \includegraphics[width=0.8\textwidth]{figures/<file>}
-%   \caption{<Caption (self-contained).>}
-%   \label{fig:<label>}
+%   % \includegraphics[width=0.85\textwidth]{figures/<file>.pdf}
+%   \caption{<Self-contained caption>.}
+%   \label{fig:<figure-label>}
 % \end{figure}
+
+% Optional table skeleton:
+% \begin{table}[tbp]
+%   \centering
+%   \caption{<Self-contained caption>.}
+%   \label{tab:<table-label>}
+%   \begin{tabular}{...}
+%   \end{tabular}
+% \end{table}

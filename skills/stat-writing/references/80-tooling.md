@@ -1,16 +1,15 @@
-# Tooling for writing statistical papers (LaTeX workflows)
+# Tooling for statistical paper workflows
 
-## Build/compile workflow
-Recommended: use `latexmk` so you don’t have to remember the BibTeX pass order.
+## Build and compile
 
-### latexmk
-Typical command:
+Preferred command:
+
 ```bash
 latexmk -pdf main.tex
 ```
 
-### Makefile (optional)
-A small `Makefile` makes builds repeatable:
+Optional Makefile:
+
 ```make
 paper:
 	latexmk -pdf main.tex
@@ -18,20 +17,40 @@ clean:
 	latexmk -C
 ```
 
+## Review-ready manuscript checks
+
+Before submission or revision:
+
+- Enable line numbers in review draft.
+- Ensure figures are vector when appropriate.
+- Verify all labels/refs compile cleanly.
+- Verify bibliography compiles cleanly.
+
+## Reproducibility expectations
+
+- Include code and data availability statement when possible.
+- Provide supplement or repository instructions.
+- Record random seeds and environment assumptions.
+- Keep figure/table generation scripts versioned.
+
 ## Version control
-- Use git from day one.
-- Commit often with meaningful messages.
-- Keep figure generation scripts in the repo.
 
-## Reproducibility
-- If the paper includes simulations/analysis, aim for one command that rebuilds results/figures.
-- Record random seeds.
-- Keep data access instructions clear (or provide synthetic alternatives if data are private).
+- Use git from the start.
+- Commit in small, meaningful units.
+- Tag submission and revision states.
 
-## Where scripts fit
-This skill ships scripts in `skills/stat-writing/scripts/`:
-- `check_tex.py`: heuristics for LaTeX writing issues
-- `check_bib.py`: citation ↔ bib consistency
-- `audit_paper.py`: runs both
+## Skill scripts
 
-These scripts are safe: no network, no compilation required.
+This skill includes:
+
+- `scripts/check_tex.py` for manuscript heuristics.
+- `scripts/check_bib.py` for citation/BibTeX consistency.
+- `scripts/audit_paper.py` for combined audit.
+
+Suggested run:
+
+```bash
+python scripts/audit_paper.py --tex main.tex --bib refs.bib
+```
+
+Fix HIGH findings first, then MED, then LOW.

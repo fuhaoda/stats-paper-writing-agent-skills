@@ -1,7 +1,9 @@
-# Labels & cross‑referencing guidance
+# Labels and cross-referencing guidance
 
 ## Label conventions
-Use a consistent prefix system:
+
+Use prefix conventions consistently:
+
 - `sec:` for sections
 - `fig:` for figures
 - `tab:` for tables
@@ -10,28 +12,28 @@ Use a consistent prefix system:
 - `app:` for appendix items
 
 Examples:
-- `\label{sec:methods}`
-- `\label{fig:simulation_rmse}`
+
+- `\\label{sec:methods}`
+- `\\label{fig:simulation-rmse}`
 
 ## Placement rules
-- Put `\label{...}` **after** the `\caption{...}` in figures/tables.
-- Make every label **unique**.
 
-## Referring in text
-Use non-breaking spaces:
-- `Figure~\ref{fig:...}`
-- `Table~\ref{tab:...}`
-- `Section~\ref{sec:...}`
+- Put `\\label{...}` after `\\caption{...}` for figures/tables.
+- Keep labels unique across the project.
 
-Prefer `\eqref{...}` for equation references.
+## Referencing in prose
+
+- Use `Figure~\\ref{fig:...}`, `Table~\\ref{tab:...}`, `Section~\\ref{sec:...}`.
+- Use `\\eqref{eq:...}` for equations.
+- Avoid hard-coded references like "Figure 2" or "Table 3".
+
+## Review-time checks
+
+- Undefined references.
+- Duplicate labels.
+- Defined-but-unused labels.
+- Prefix convention violations.
 
 ## Script
-`scripts/check_tex.py` flags:
-- duplicate labels
-- undefined refs
-- unused labels
-- labels not following prefix convention
 
-## Common pitfalls
-- “Figure 1 shows ...” without using `\ref`.
-- Missing captions or missing labels inside a float.
+`python scripts/check_tex.py path/to/main.tex` flags these issues.

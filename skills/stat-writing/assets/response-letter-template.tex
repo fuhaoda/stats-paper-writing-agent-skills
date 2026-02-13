@@ -1,42 +1,82 @@
-% Response to Reviewers template (LaTeX)
-% Customize to your venue.
+% Response to reviewers template (LaTeX)
+% Journal-agnostic default with optional JDS-aligned reproducibility note.
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{hyperref}
-\usepackage{enumitem}
-\usepackage{xcolor}
-\usepackage{setspace}
 
-% --- Convenience macros ---
-\newcommand{\reviewer}[1]{\section*{Reviewer #1}}
-\newcommand{\comment}[1]{\noindent\textbf{Comment:}\;\begin{quote}#1\end{quote}}
-\newcommand{\response}[1]{\noindent\textbf{Response:}\;#1\par}
-\newcommand{\change}[1]{\noindent\textbf{Change in manuscript:}\;\begin{quote}#1\end{quote}}
-\newcommand{\location}[1]{\noindent\textbf{Location:}\;#1\par}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
+
+% -------- Metadata --------
+\newcommand{\ManuscriptTitle}{<MANUSCRIPT TITLE>}
+\newcommand{\ManuscriptID}{<MANUSCRIPT ID>}
+\newcommand{\DecisionType}{<MAJOR OR MINOR REVISION>}
+\newcommand{\ResponseDate}{<DATE>}
+
+% -------- Formatting helpers --------
+\newcounter{commentctr}
+\newcommand{\responsegroup}[1]{%
+  \section*{#1}%
+  \setcounter{commentctr}{0}%
+}
+\newcommand{\commentitem}[1]{%
+  \refstepcounter{commentctr}%
+  \subsection*{Comment \thecommentctr}%
+  \begin{quote}\itshape #1\end{quote}%
+}
+\newcommand{\reply}[1]{\noindent\textbf{Response:} #1\par}
+\newcommand{\manuscriptchange}[1]{%
+  \noindent\textbf{Change in manuscript (quoted):}%
+  \begin{quote}#1\end{quote}
+}
+\newcommand{\changelocation}[1]{\noindent\textbf{Location:} #1\par}
 
 \begin{document}
 
 \begin{center}
-{\Large Response to Reviewers}\\[6pt]
-\textbf{Manuscript title:} \textit{<TITLE>}\\
-\textbf{Manuscript ID:} <ID>\\
-\textbf{Decision:} <Major/Minor revision>
+{\LARGE\bfseries Point-by-Point Response to Reviewers}\\[8pt]
+\textbf{Title:} \textit{\ManuscriptTitle}\\
+\textbf{Manuscript ID:} \ManuscriptID\\
+\textbf{Decision:} \DecisionType\\
+\textbf{Date:} \ResponseDate
 \end{center}
 
-\section*{Overview of changes}
-Thank you to the editor and reviewers for their helpful comments. We have revised the manuscript extensively. Below we summarize the main changes:
+\section*{Overview of major changes}
+We thank the editor and reviewers for their constructive feedback.
+We have revised the manuscript accordingly. The main changes are:
 \begin{itemize}[leftmargin=*]
-  \item <Change 1>
-  \item <Change 2>
-  \item <Change 3>
+  \item <Major change 1>
+  \item <Major change 2>
+  \item <Major change 3>
 \end{itemize}
 
-\reviewer{1}
-\comment{<Paste reviewer comment 1.1>}
-\response{<Your response>}
-\change{<Quote the revised manuscript text>}
-\location{<Section X, paragraph Y (page/line if known)>}
+% Optional for journals emphasizing reproducibility:
+\noindent\textbf{Reproducibility update (optional):}
+<State code/data/supplement availability update here.>
 
-% Repeat blocks as needed.
+\responsegroup{Editor}
+\commentitem{<Paste editor comment 1>}
+\reply{<Your response>}
+\manuscriptchange{<Quote revised text>}
+\changelocation{<Section X, page Y, lines Z1--Z2>}
+
+\responsegroup{Associate Editor}
+\commentitem{<Paste associate editor comment 1>}
+\reply{<Your response>}
+\manuscriptchange{<Quote revised text>}
+\changelocation{<Section X, page Y, lines Z1--Z2>}
+
+\responsegroup{Reviewer 1}
+\commentitem{<Paste reviewer 1 comment 1.1>}
+\reply{<Your response>}
+\manuscriptchange{<Quote revised text>}
+\changelocation{<Section X, page Y, lines Z1--Z2>}
+
+% Repeat reviewer blocks as needed.
 
 \end{document}

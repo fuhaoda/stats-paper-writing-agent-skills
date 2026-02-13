@@ -1,34 +1,44 @@
-# BibTeX + natbib + compilation workflow
+# BibTeX, natbib, and compilation workflow
 
 ## Citation commands (natbib)
-- `\citep{KEY}`: parenthetical
-- `\citet{KEY}`: textual
-- `\citep[see][p.~26]{KEY}`: with optional notes
 
-Avoid manual author-year formatting; use citation commands consistently.
+- `\\citep{KEY}`: parenthetical citation.
+- `\\citet{KEY}`: textual citation.
+- `\\citep[see][p.~26]{KEY}`: citation with notes.
 
-## Compilation
-Common sequences:
-- `pdflatex` → `bibtex` → `pdflatex` → `pdflatex`
-- Or: `latexmk -pdf` (recommended)
+Use citation commands consistently. Do not manually type author-year text.
+
+## Build order
+
+- Recommended: `latexmk -pdf main.tex`
+- Manual sequence: `pdflatex -> bibtex -> pdflatex -> pdflatex`
 
 ## BibTeX hygiene checklist
-- **Key convention**: choose a stable key naming style and stick to it.
-- **Protect capitalisation**: wrap proper nouns/acronyms in braces: `{B}ayesian`, `{M}CMC`.
-- **Page ranges**: use double dashes: `pages = {110--118}`.
-- **Entry type**: use appropriate entry types (`@article`, `@book`, `@incollection`, `@inproceedings`).
-- **Missing fields**: check volume/pages for articles; publisher/address for books (venue dependent).
-- **Duplicate keys**: never.
+
+- Stable key naming convention.
+- No duplicate keys.
+- Protect capitalization with braces for acronyms/proper nouns.
+- Use page ranges with double dash (`110--118`).
+- Fill required fields by type (`@article` volume/pages; `@book` publisher/address when style requires).
+- Avoid literal `et al.` in author fields.
+- Avoid duplicate DOI values across unrelated entries.
+
+## JDS-aligned checklist
+
+- Clean and minimal bibliography with only cited references.
+- No noisy or malformed entries in submitted `.bib`.
+- Ensure references can compile without manual edits.
 
 ## Script
+
 Run:
+
 ```bash
 python scripts/check_bib.py --tex main.tex --bib refs.bib
 ```
-It reports:
-- cited-but-missing keys
-- bib entries not cited
-- basic hygiene warnings
+
+The script reports missing citations, unused entries, and hygiene warnings.
 
 ## Guardrail
-Never invent citations. If a citation is needed but unknown, insert `\todo{add citation}`.
+
+Never invent citations. If a citation is needed but unknown, use `\\todo{add citation}`.

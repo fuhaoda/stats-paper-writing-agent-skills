@@ -1,50 +1,58 @@
-# Response to reviewers (point‑by‑point)
+# Response to reviewers (point-by-point)
 
-## Golden rules
-1. **Overview first**: start with 1–2 paragraphs summarizing major changes.
-2. **Quote every comment** verbatim, then respond.
-3. **Be polite and respectful**. If a reviewer misunderstood, assume the writing can be clarified.
-4. **Accept blame for unclear writing**. “We apologize for the confusion; we have revised ...”
-5. **Make it self‑contained**: quote the revised manuscript text in the response.
-6. **Respond to every point**: never ignore a comment.
-7. **Use typography for navigation**: clearly separate reviewer text vs your response vs new text.
+## Non-negotiables
+
+1. Start with an overview of major changes.
+2. Respond to every comment.
+3. Quote each reviewer/editor comment before the response.
+4. Keep tone calm and professional.
+5. Accept responsibility for unclear writing.
+6. Quote manuscript revisions directly.
+7. Provide change locations (section/page/line when available).
 
 ## Recommended structure
-- Header: manuscript title, ID, authors, decision type.
-- Overview of changes (bullets grouped by section).
-- Responses by reviewer:
-  - Reviewer 1
-    - Comment 1.1
-    - Comment 1.2
-  - Reviewer 2
-    ...
 
-## Comment‑response unit (template)
-Use this unit repeatedly.
+- Header: manuscript title, ID, decision type, date.
+- Overview of major revisions.
+- Section for Editor comments.
+- Section for Associate Editor comments (if present).
+- Section(s) for Reviewer 1, Reviewer 2, etc.
+- Within each section: numbered comment-response units.
 
-### Markdown version
+## Comment-response unit
+
+### Markdown pattern
+
 ```md
-**Reviewer 1, Comment 1.1**
-> (paste comment)
+**Reviewer 1, Comment 1.2**
+> (verbatim comment)
 
 **Response:** ...
 
 **Change in manuscript (quoted):**
 > "..."
 
-**Location:** Section X (page/line if known)
+**Location:** Section X, page Y, lines Z1-Z2
 ```
 
-### LaTeX version
-If the venue wants a PDF response, you can use the template in:
-- `assets/response-letter-template.tex`
+### LaTeX template
+
+Use `assets/response-letter-template.tex` for a submission-ready PDF letter.
 
 ## How to disagree politely
-- Acknowledge the concern.
-- Explain why you disagree.
-- Offer a compromise: add clarification, add sensitivity analysis, or cite supporting work.
 
-## Don’ts
-- Do not be defensive or sarcastic.
-- Do not invent page/line numbers; use placeholders if needed.
-- Do not leave any comment unaddressed.
+1. Acknowledge the concern.
+2. State why you disagree with evidence.
+3. Offer a compromise (clarification, sensitivity check, added citation, limitation statement).
+
+## Common failure modes
+
+- Missing a sub-question inside a multi-part comment.
+- No quoted revised text.
+- Defensive tone.
+- Vague locations like "we changed it above".
+
+## JDS-aligned reminders
+
+- Mention reproducibility-related changes explicitly (code, data, supplement).
+- If no fix is possible, state limitation and future work clearly.

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""audit_paper.py — Combined audit runner for LaTeX statistical manuscripts.
+"""audit_paper.py - Combined audit runner for LaTeX statistical manuscripts.
 
 This is a convenience wrapper around the bundled scripts:
 
-  - check_tex.py: structure/writing heuristics (abstract/keywords/labels/floats/English)
-  - check_bib.py: citation ↔ BibTeX consistency + basic BibTeX hygiene warnings
+  - check_tex.py: structure/writing heuristics (abstract/keywords/labels/floats/line numbers/
+    raster figures/manual refs/equation punctuation/reproducibility cues/citation style/English)
+  - check_bib.py: citation <-> BibTeX consistency + BibTeX hygiene warnings
 
 The goal is to provide one command you can run before submission to catch common issues.
 
@@ -79,12 +80,15 @@ def main() -> int:
     if issues:
         if rc_tex == 2:
             print("- HIGH findings detected by check_tex.")
+            print("  Note: MED/LOW findings may also be present and should be reviewed.")
         if bib is not None and rc_bib == 2:
             print("- Missing citations detected by check_bib (cited-but-missing keys).")
-        print("Action: fix HIGH issues first, then rerun.")
+            print("  Note: check_bib output can also include non-blocking hygiene warnings.")
+        print("Action: fix HIGH issues first, then address MED/LOW hygiene findings and rerun.")
         return 2
 
-    print("✓ No HIGH findings (and no missing citations, if a .bib was provided).")
+    print("OK: No HIGH findings (and no missing citations, if a .bib was provided).")
+    print("Review MED/LOW findings from the report for final quality polish.")
     return 0
 
 
